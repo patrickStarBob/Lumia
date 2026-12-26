@@ -1,0 +1,51 @@
+name: Build and release Lumia Player
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode binary assets
+        run: ./scripts/decode-binaries.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android platform 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Build release APK
+        env:
+          LUMIA_KEYSTORE_B64: ${{ secrets.LUMIA_KEYSTORE_B64 }}
+          LUMIA_STORE_PASSWORD: ${{ secrets.LUMIA_STORE_PASSWORD }}
+          LUMIA_KEY_ALIAS: ${{ secrets.LUMIA_KEY_ALIAS }}
+          LUMIA_KEY_PASSWORD: ${{ secrets.LUMIA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$LUMIA_KEYSTORE_B64" ]; then
+            echo "$LUMIA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lumia.keystore"
+            export LUMIA_KEYSTORE="$RUNNER_TEMP/lumia.keystore"
+          fi
+          gradle --no-daemon :app:testReleaseUnitTest :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Lumia-Player-1.0.0.apk
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Lumia Player 1.0.0
+          body: |
+            Lumia Player 1.0.0 (`bob.lumia.play`) — lightweight anime-first video player with on-device AI enhancement, Direct Embed Bridge with adaptive learning, privacy shields, subtitle capture, and quality control. Plays local files, streams, and embeds natively.
+
+            Android 7.0+ (API 24), arm64-v8a. Sideload the APK below.
+          files: Lumia-Player-1.0.0.apk
