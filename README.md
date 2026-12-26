@@ -1,4 +1,4 @@
-<p align="center">🐱▶️</p>
+<p align="center"><img src="docs/logo.svg" alt="Lumia Player logo" width="160"></p>
 
 # Lumia Player
 
