@@ -1,0 +1,1 @@
+First public release: on-device AI enhancement, embed playback with adaptive learning, privacy shields, subtitle capture, quality picker, local and stream playback.

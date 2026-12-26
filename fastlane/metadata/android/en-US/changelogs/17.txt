@@ -1,0 +1,1 @@
+Native libraries now build entirely from pinned upstream sources with the Zig backend; no prebuilt binaries in the repository. F-Droid-ready build.

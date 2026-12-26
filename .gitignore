@@ -6,7 +6,9 @@ local.properties
 *.jks
 *.apk
 *.aab
-# binary assets are committed base64-encoded (*.b64); decoded files stay local
+# native libs are built from source (native/build-all.sh), never committed
 app/src/main/jniLibs/**/*.so
+native/.deps/
+# launcher icons stored base64 (images only), decoded by scripts/decode-icons.sh
 app/src/main/res/**/*.png
 docs/logo.png

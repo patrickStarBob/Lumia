@@ -1,0 +1,15 @@
+Lumia Player is a lightweight, anime-first video player for Android.
+
+Features:
+* On-device AI enhancement: Anime4K CNN restore/upscale shader chains, inbuilt models, no cloud and no downloads, tuned for weak GPUs, plus ambient mode
+* Embed playback: paste an embed link or iframe and watch it in the native player with full controls
+* Adaptive learning: remembers how a site serves its videos so the next one starts faster, stored only on your device
+* Privacy shields: tracker blocking, fingerprint masking, DNS-rebinding guard, https-only embed playback, clear-on-exit, no telemetry, no backup, no accounts
+* Subtitles picked up from embed pages and shown natively, full ASS/SSA rendering via libass, external and sibling subtitles
+* Quality picker: switch rendition any time, or leave it on Auto
+* Broad stream compatibility: HLS, DASH, MP4 and more, including streams served in unusual formats other players reject
+* Media3/ExoPlayer with FFmpeg software-decoder fallback, PiP, background audio, gestures, seek preview, folder queue, skip-OP button, stable-volume DSP
+* Faster - Zig backend: the hot paths run on a native Zig backend, so Lumia stays fast and light even on weak hardware
+* Lightweight: about 5 MB, no Google Play services
+
+Note: the embed WebView uses Android WebView Safe Browsing, which may contact Google's Safe Browsing service. Native library acceleration is arm64-v8a; other ABIs use guarded fallbacks.

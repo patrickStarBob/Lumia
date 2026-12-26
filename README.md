@@ -4,7 +4,7 @@
 
 Lumia Player — lightweight anime-first video player with on-device AI enhancement, Direct Embed Bridge with adaptive learning, privacy shields, subtitle capture, and quality control. Plays local files, streams, and embeds natively.
 
-Package: `bob.lumia.play` · Version 1.0.0 · Android 7.0+ (API 24), arm64-v8a
+Package: `bob.lumia.play` · Version 1.0.1 · Android 7.0+ (API 24), arm64-v8a
 
 ## Features
 
@@ -25,15 +25,17 @@ Grab the APK from the [Releases](https://github.com/patrickStarBob/Lumia/release
 
 ## Build
 
-Requirements: JDK 17, Android SDK (platform 36), Gradle 8.13.
+Requirements: JDK 17, Android SDK (platform 36) + NDK, Zig 0.13+.
 
-Binary assets (prebuilt native libraries and launcher icons) are stored base64-encoded
-(`*.b64`) so the repository stays text-only; decode them first:
+Native libraries build entirely from pinned upstream sources — Zig wraps
+FFmpeg, libass, FriBidi, FreeType and HarfBuzz, and compiles the DSP.
+No prebuilt `.so` ships in this repo:
 
 ```sh
-./scripts/decode-binaries.sh
-./gbuild.sh :app:assembleRelease
-./gbuild.sh :app:testReleaseUnitTest
+bash native/build-all.sh        # fetch pinned sources (SHA-256 verified) + build .so files
+./scripts/decode-icons.sh       # launcher icons (images only)
+./gradlew :app:assembleRelease
+./gradlew :app:testReleaseUnitTest
 ```
 
 Release signing is opt-in via environment variables — no keystore or password is
@@ -44,14 +46,13 @@ export LUMIA_KEYSTORE=/path/to/your.keystore
 export LUMIA_STORE_PASSWORD=...
 export LUMIA_KEY_ALIAS=...
 export LUMIA_KEY_PASSWORD=...
-./gbuild.sh :app:assembleRelease
+./gradlew :app:assembleRelease
 ```
 
 Without those variables the release build is signed with the debug key (installable,
 but not update-compatible with a properly signed release).
 
-Native sources live in `native/` (FFmpeg glue, libass JNI, Zig DSP); the shipped
-`.so` files are prebuilt for arm64-v8a. armeabi-v7a uses guarded fallbacks.
+Native build details: see `native/README.md`. F-Droid recipe draft: `fdroid/bob.lumia.play.yml`.
 
 ## Licence
 

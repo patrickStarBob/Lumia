@@ -1,0 +1,47 @@
+Categories:
+  - Multimedia
+License: Apache-2.0
+AuthorName: patrickStarBob
+WebSite: https://patrickstarbob.github.io/Lumia/
+SourceCode: https://github.com/patrickStarBob/Lumia
+IssueTracker: https://github.com/patrickStarBob/Lumia/issues
+
+RepoType: git
+Repo: https://github.com/patrickStarBob/Lumia.git
+
+# Native libs are built from pinned upstream sources by Zig (zig cc wraps
+# FFmpeg/libass/FriBidi/FreeType/HarfBuzz; stablevol.zig is the DSP).
+# No prebuilt .so ships in the repo. srclibs pins the exact tarballs
+# native/fetch-sources.sh verifies by SHA-256 for local builds; on the
+# F-Droid buildserver the extracted srclibs trees are used offline.
+# NOTE for packager: a `zig` compiler (0.13+) and the NDK sysroot are needed
+# in prebuild; if the buildserver image lacks zig, add it via sudo apt or
+# a pinned zig srclib before enabling this recipe.
+Builds:
+  - versionName: 1.0.1
+    versionCode: 17
+    commit: v1.0.1
+    subdir: app
+    srclibs:
+      - ffmpeg@6.1.2
+      - libass@0.17.3
+      - fribidi@1.0.16
+      - freetype@2.13.3
+      - harfbuzz@10.1.0
+    prebuild:
+      - cd ..
+      - mkdir -p native/.deps/src
+      - cp -r $$ffmpeg$$ native/.deps/src/ffmpeg-6.1.2
+      - cp -r $$libass$$ native/.deps/src/libass-0.17.3
+      - cp -r $$fribidi$$ native/.deps/src/fribidi-1.0.16
+      - cp -r $$freetype$$ native/.deps/src/freetype-2.13.3
+      - cp -r $$harfbuzz$$ native/.deps/src/harfbuzz-10.1.0
+      - bash scripts/decode-icons.sh
+      - JOBS=2 bash native/build-all.sh
+    gradle:
+      - yes
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.1
+CurrentVersionCode: 17

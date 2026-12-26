@@ -1,19 +1,23 @@
 #!/bin/bash
-# Builds the app's native libs with Zig (clang 19) against the NDK r27c sysroot:
-#   libffmpegJNI.so  = Media3 ffmpeg_jni.cc (audio) + lumia_ffvideo.c (video), linked dynamically to FFmpeg (LGPL)
-#   libavcodec.so libavutil.so libswresample.so  (from tools/build_ffmpeg_zig.sh)
-#   liblumiadsp.so     = stable-volume DSP written in Zig (JNI)
-set -e
-T=/workspace/work/lumia/tools; export PATH=$T/bin:$PATH
-HERE=$(cd $(dirname $0); pwd); OUT=$HERE/../app/src/main/jniLibs; Z=$T/zig-aarch64-linux-0.14.1/zig
-for abi in arm64-v8a armeabi-v7a; do
-  if [ $abi = arm64-v8a ]; then CC=aarch64-android-cc; CXX=aarch64-android-cxx; ZT=aarch64-linux-android; ZC=""; else CC=armv7-android-cc; CXX=armv7-android-cxx; ZT=arm-linux-androideabi; ZC="-mcpu=generic+v7a+neon+vfp3"; fi
-  FF=$T/ffmpeg-out/$abi; mkdir -p $OUT/$abi; B=/tmp/lumianative-$abi; mkdir -p $B
-  $CC -O2 -fPIC -I$FF/include -c $HERE/ffmpeg/lumia_ffvideo.c -o $B/lumia_ffvideo.o
-  $CXX -O2 -fPIC -fno-exceptions -fno-rtti -I$FF/include -c $HERE/ffmpeg/ffmpeg_jni.cc -o $B/ffmpeg_jni.o
-  $CC -shared -fPIC -o $OUT/$abi/libffmpegJNI.so $B/ffmpeg_jni.o $B/lumia_ffvideo.o -L$FF/lib -lavcodec -lavutil -lswresample -llog -landroid -Wl,-Bsymbolic -Wl,-z,max-page-size=16384 -Wl,--gc-sections
-  for l in avcodec avutil swresample; do cp $FF/lib/lib$l.so $OUT/$abi/; done
-  (cd $B && $Z build-lib -dynamic -O ReleaseFast -target $ZT $ZC -fPIC -fstrip -fsingle-threaded -fno-unwind-tables --name lumiadsp $HERE/zig/stablevol.zig -femit-bin=$OUT/$abi/liblumiadsp.so)
-  rm -f $OUT/$abi/*.o; strip $OUT/$abi/*.so
-done
-ls -la $OUT/*
+# JNI glue + Zig DSP, arm64-v8a, zig cc / zig build-lib. Run via build-all.sh.
+#   libffmpegJNI.so = ffmpeg_jni.cc + lumia_ffvideo.c, dynamically linked to FFmpeg (LGPL)
+#   liblumiadsp.so  = stablevol.zig
+set -eu
+HERE=$(cd "$(dirname "$0")"; pwd)
+WORK=${LUMIA_NATIVE_WORK:-$HERE/.deps/build}
+OUT=${LUMIA_JNILIBS:-$HERE/../app/src/main/jniLibs}
+FF=$WORK/ffmpeg-out/arm64-v8a; B=$WORK/jni-arm64-v8a
+mkdir -p "$OUT/arm64-v8a" "$B"
+aarch64-android-cc -O2 -fPIC -I"$FF/include" -c "$HERE/ffmpeg/lumia_ffvideo.c" -o "$B/lumia_ffvideo.o"
+aarch64-android-cxx -O2 -fPIC -fno-exceptions -fno-rtti -I"$FF/include" -c "$HERE/ffmpeg/ffmpeg_jni.cc" -o "$B/ffmpeg_jni.o"
+aarch64-android-cc -shared -fPIC -o "$OUT/arm64-v8a/libffmpegJNI.so" "$B/ffmpeg_jni.o" "$B/lumia_ffvideo.o" \
+  -L"$FF/lib" -lavcodec -lavutil -lswresample -llog -landroid \
+  -Wl,-Bsymbolic -Wl,-z,max-page-size=16384 -Wl,--gc-sections
+for l in avcodec avutil swresample; do cp "$FF/lib/lib$l.so" "$OUT/arm64-v8a/"; done
+(cd "$B" && "${ZIG:-zig}" build-lib -dynamic -O ReleaseFast -target aarch64-linux-android \
+  -fPIC -fstrip -fsingle-threaded -fno-unwind-tables --name lumiadsp \
+  "$HERE/zig/stablevol.zig" -femit-bin="$OUT/arm64-v8a/liblumiadsp.so")
+lumia-strip "$OUT/arm64-v8a/libffmpegJNI.so" "$OUT/arm64-v8a/libavcodec.so" \
+  "$OUT/arm64-v8a/libavutil.so" "$OUT/arm64-v8a/libswresample.so" "$OUT/arm64-v8a/liblumiadsp.so"
+rm -f "$OUT/arm64-v8a"/*.o
+ls -la "$OUT/arm64-v8a"
