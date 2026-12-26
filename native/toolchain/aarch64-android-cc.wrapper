@@ -1,3 +1,0 @@
-#!/bin/sh
-export ZIG_LIBC=/workspace/work/lumia/tools/zigndk/libc-aarch64-linux-android.txt
-exec /workspace/work/lumia/tools/zig-aarch64-linux-0.14.1/zig cc -fno-sanitize=all -target aarch64-linux-android  -L/workspace/work/lumia/tools/ndk-sysroot/android-ndk-r27c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24 "$@"
