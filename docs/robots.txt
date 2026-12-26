@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://patrickstarbob.github.io/Lumia/sitemap.xml
