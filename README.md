@@ -8,13 +8,13 @@ Package: `bob.lumia.play` · Version 1.0.0 · Android 7.0+ (API 24), arm64-v8a
 
 ## Features
 
-- **Direct Embed Bridge** — paste an embed link or `<iframe>`; Lumia resolves or sniffs the direct HLS/DASH/MP4 stream and plays it in the native player. The sniffer stops as soon as the native player opens.
-- **Adaptive learning** — Lumia learns how each embed host resolves its streams (endpoint pattern included), so the next video from the same host plays directly. Sniffing stays as the fallback.
+- **Embed playback** — paste an embed link or `<iframe>` and watch it in Lumia's native player, with full player controls.
+- **Adaptive learning** — Lumia remembers how a site serves its videos, so the next one from the same site starts faster.
 - **Privacy shields** — tracker blocking, fingerprint masking (generic User-Agent profiles, stripped device/cookie/client-hint headers), DNS-rebinding guard, https-only embed playback, clear-on-exit, no telemetry, no backup.
 - **On-device AI enhancement** — Anime4K CNN restore/upscale shader chains (inbuilt models, no cloud, no downloads), tuned for weak GPUs, plus ambient mode.
-- **Subtitle capture** — subtitles fetched by an embed page are captured and side-loaded in the native player; full ASS/SSA rendering via libass, external/sibling subtitles, charset detection.
+- **Subtitles** — subtitle tracks from embed pages are picked up and shown natively; full ASS/SSA rendering via libass, external/sibling subtitles, charset detection.
 - **Quality picker** — switch rendition any time from the main player, or leave it on Auto.
-- **Disguised-stream support** — PNG/JPEG/GIF/WebP-wrapped segments, fake extensions, junk prefixes, gzip and XOR-obfuscated TS are unwrapped transparently.
+- **Broad stream compatibility** — HLS, DASH, MP4 and more, including streams served in unusual formats other players reject.
 - **Player** — Media3/ExoPlayer with FFmpeg software-decoder fallback, PiP, background audio, gestures, seek preview, folder queue, skip-OP button, stable-volume DSP.
 - **Lightweight** — ~5 MB APK, no Google Play services, no accounts.
 
