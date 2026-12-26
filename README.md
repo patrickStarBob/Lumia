@@ -16,6 +16,7 @@ Package: `bob.lumia.play` · Version 1.0.0 · Android 7.0+ (API 24), arm64-v8a
 - **Quality picker** — switch rendition any time from the main player, or leave it on Auto.
 - **Broad stream compatibility** — HLS, DASH, MP4 and more, including streams served in unusual formats other players reject.
 - **Player** — Media3/ExoPlayer with FFmpeg software-decoder fallback, PiP, background audio, gestures, seek preview, folder queue, skip-OP button, stable-volume DSP.
+- **Faster — Zig backend** 😎 — the hot paths run on a native Zig backend, so Lumia stays fast and light even on weak hardware. Yes, Zig. We brag about it.
 - **Lightweight** — ~5 MB APK, no Google Play services, no accounts.
 
 ## Download
