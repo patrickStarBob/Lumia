@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+android {
+    namespace 'bob.lumia.play'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'bob.lumia.play'
+        minSdk 24
+        targetSdk 35
+        versionCode 16
+        versionName '1.0.0'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+    signingConfigs {
+        // Release signing is opt-in via environment variables only.
+        // No keystore or password is ever committed to this repository.
+        //   LUMIA_KEYSTORE, LUMIA_STORE_PASSWORD, LUMIA_KEY_ALIAS, LUMIA_KEY_PASSWORD
+        if (System.getenv('LUMIA_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('LUMIA_KEYSTORE'))
+                storePassword System.getenv('LUMIA_STORE_PASSWORD')
+                keyAlias System.getenv('LUMIA_KEY_ALIAS')
+                keyPassword System.getenv('LUMIA_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {   // R8 + resource shrinking; signed with LUMIA_KEYSTORE when provided, debug key otherwise
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv('LUMIA_KEYSTORE')) signingConfig signingConfigs.release
+            else signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true; buildConfig true }
+    packagingOptions { jniLibs { useLegacyPackaging true } }   // compressed .so: smaller APK (extracted at install)
+    lint { abortOnError false; checkReleaseBuilds false }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+dependencies {
+    def m3 = '1.5.1'
+    implementation "androidx.media3:media3-exoplayer:$m3"
+    implementation "androidx.media3:media3-exoplayer-hls:$m3"
+    implementation "androidx.media3:media3-exoplayer-dash:$m3"
+    implementation "androidx.media3:media3-effect:$m3"
+    implementation "androidx.media3:media3-ui:$m3"
+    implementation "androidx.media3:media3-session:$m3"
+    implementation "androidx.media3:media3-decoder:$m3"
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'androidx.core:core-ktx:1.15.0'
+    // 1.0-alpha5 Embed mode: origin-bound JS bridge, document-start scripts, Safe Browsing (Apache-2.0)
+    implementation 'androidx.webkit:webkit:1.12.1'
+    // alpha6 embed bridge + privacy shields: shielded OkHttp for embed fetch and native playback (Apache-2.0)
+    implementation "androidx.media3:media3-datasource-okhttp:$m3"
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // leak detection in debug builds only (never in release)
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+    testImplementation 'junit:junit:4.13.2'
+}

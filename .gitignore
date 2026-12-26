@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+# binary assets are committed base64-encoded (*.b64); decoded files stay local
+app/src/main/jniLibs/**/*.so
+app/src/main/res/**/*.png
+docs/logo.png

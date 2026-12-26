@@ -1,0 +1,4 @@
+{
+  global: Java_bob_lumia_play_subs_LibAss_*;
+  local: *;
+};

@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+# minimal nm (-g/-P compatible enough for FFmpeg configure) using pyelftools
+import sys
+from elftools.elf.elffile import ELFFile
+files=[a for a in sys.argv[1:] if not a.startswith('-')]
+for f in files:
+    try:
+        e=ELFFile(open(f,'rb'))
+    except Exception: continue
+    for sec in e.iter_sections():
+        if sec.header.sh_type not in ('SHT_SYMTAB','SHT_DYNSYM'): continue
+        for s in sec.iter_symbols():
+            if not s.name or s.entry.st_info.type in ('STT_SECTION','STT_FILE'): continue
+            und=s.entry.st_shndx=='SHN_UNDEF'
+            g=s.entry.st_info.bind!='STB_LOCAL'
+            t='U' if und else ('T' if s.entry.st_info.type=='STT_FUNC' else 'D')
+            if not g: t=t.lower()
+            print(('%016x '%s.entry.st_value if not und else ' '*17)+t+' '+s.name)

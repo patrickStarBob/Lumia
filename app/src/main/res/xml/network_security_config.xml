@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app has no network code of its own: the only connections are ExoPlayer loading a stream the user opened
+  (stream dialog, recents, or an http(s) link handed to the player). Many such streams are plain http (home media
+  servers, IPTV, LAN), so cleartext stays allowed; it is never used for anything else. User-added CAs are not trusted.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

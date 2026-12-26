@@ -1,0 +1,3 @@
+#!/bin/sh
+export ZIG_LIBC=/workspace/work/lumia/tools/zigndk/libc-arm-linux-androideabi.txt
+exec /workspace/work/lumia/tools/zig-aarch64-linux-0.14.1/zig cc -fno-sanitize=all -target arm-linux-androideabi -mcpu=generic+v7a+neon+vfp3 -mfloat-abi=softfp -mthumb -L/workspace/work/lumia/tools/ndk-sysroot/android-ndk-r27c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/arm-linux-androideabi/24 "$@"
