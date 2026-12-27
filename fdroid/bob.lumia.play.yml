@@ -6,30 +6,46 @@ WebSite: https://patrickstarbob.github.io/Lumia/
 SourceCode: https://github.com/patrickStarBob/Lumia
 IssueTracker: https://github.com/patrickStarBob/Lumia/issues
 
+AntiFeatures:
+  Tracking:
+    en-US: The embed WebView enables Android Safe Browsing, which may
+      contact Google's Safe Browsing service.
+
 RepoType: git
 Repo: https://github.com/patrickStarBob/Lumia.git
 
 # Native libs are built from pinned upstream sources by Zig (zig cc wraps
 # FFmpeg/libass/FriBidi/FreeType/HarfBuzz; stablevol.zig is the DSP).
-# No prebuilt .so ships in the repo. srclibs pins the exact tarballs
-# native/fetch-sources.sh verifies by SHA-256 for local builds; on the
-# F-Droid buildserver the extracted srclibs trees are used offline.
-# NOTE for packager: a `zig` compiler (0.13+) and the NDK sysroot are needed
-# in prebuild; if the buildserver image lacks zig, add it via sudo apt or
-# a pinned zig srclib before enabling this recipe.
+# No prebuilt .so ships in the repo.
+# BLOCKERS for the packager (see FDROID.md in the app repo):
+# 1. The five srclibs below are NOT known to exist in fdroiddata yet; the
+#    MR must add srclibs/{ffmpeg,libass,fribidi,freetype,harfbuzz}.yml
+#    (git repos; revs are the upstream git tags for the pinned releases,
+#    which differ from the release-tarball names native/fetch-sources.sh
+#    verifies by SHA-256 for local builds). Building from git trees
+#    instead of the pinned tarballs is unproven.
+# 2. A `zig` compiler is required and is not in the Debian archive, so
+#    `sudo: apt-get install zig` will not work. Proven locally with
+#    zig 0.13.0 exactly; newer zig is unproven. Provisioning zig on the
+#    buildserver (srclib or buildserver package) is unresolved.
 Builds:
-  - versionName: 1.0.1
+  - versionName: '1.0.1'
     versionCode: 17
+    # Replace with the full commit hash of the v1.0.1 tag before the MR;
+    # F-Droid wants a hash here, not a tag name.
     commit: v1.0.1
-    subdir: app
+    ndk: r28c
     srclibs:
-      - ffmpeg@6.1.2
+      - ffmpeg@n6.1.2
       - libass@0.17.3
-      - fribidi@1.0.16
-      - freetype@2.13.3
+      - fribidi@v1.0.16
+      - freetype@VER-2-13-3
       - harfbuzz@10.1.0
     prebuild:
-      - cd ..
+      # Release must be unsigned for F-Droid; upstream falls back to the
+      # debug key when LUMIA_KEYSTORE is unset.
+      - sed -i -e '/signingConfig signingConfigs/d' app/build.gradle
+    build:
       - mkdir -p native/.deps/src
       - cp -r $$ffmpeg$$ native/.deps/src/ffmpeg-6.1.2
       - cp -r $$libass$$ native/.deps/src/libass-0.17.3
@@ -37,11 +53,12 @@ Builds:
       - cp -r $$freetype$$ native/.deps/src/freetype-2.13.3
       - cp -r $$harfbuzz$$ native/.deps/src/harfbuzz-10.1.0
       - bash scripts/decode-icons.sh
-      - JOBS=2 bash native/build-all.sh
+      - ANDROID_NDK_HOME=$$NDK$$ JOBS=2 bash native/build-all.sh
     gradle:
       - yes
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
 
-AutoUpdateMode: Version v%v
+AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.1
+CurrentVersion: '1.0.1'
 CurrentVersionCode: 17

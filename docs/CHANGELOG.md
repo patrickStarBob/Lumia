@@ -136,20 +136,20 @@ applicationId `bob.lumia.play` (new), so it installs next to the 0.9 test build 
   Paste an https link or `<iframe>`: the page is resolved statically first (shielded fetch, no JS run,
   2 MiB cap; og:video / `<video>` / JSON / JS / data-attribute / raw manifest URLs), and direct
   HLS/DASH/MP4/WebM/MKV streams play in the native Lumia player. When the page exposes nothing static, the
-  sandboxed WebView sniffer watches its network requests and hands the first captured playlist to the
-  native player with cloned Referer/Origin/User-Agent headers (`StreamHeaderVault`, in-memory only).
+  sandboxed WebView embed playback watches its network requests and hands the first captured playlist to the
+  native player with the session Referer/Origin/User-Agent headers (`StreamHeaderVault`, in-memory only).
   Auto-handoff toggle; the page can still be played in the sandbox with Lumia controls as a fallback.
 - **Adaptive learning** (local only, Settings → Embed bridge & privacy shields, forget/clear there):
   per embed parent-domain rule — preferred format, primary+alt CDN hosts, generalized path hint
   (id-like segments become `*`, signed URLs are never stored), header mode, masking profile.
   Learned matches auto-play while playback is not failing; player READY/error feedback confirms or
-  demotes a rule; hosts whose static extraction keeps failing go sniff-first (retested weekly).
+  demotes a rule; hosts whose static extraction keeps failing go embed-playback-first (retested weekly).
 - **Privacy shields**: Lumia already had the WebView side (tracker blocklist, private-host blocking,
   fingerprint noise, WebRTC block, third-party cookies off, clear-on-exit, no backup, no telemetry).
   Alpha6 adds nocturne's native-request side (`embed/PrivacyShield.kt`): fingerprint masking with
   generic UA profiles (Firefox desktop / Minimal / Chrome neutral), cookie + Client-Hints +
   X-Requested-With + X-Android-*/device/session header stripping, Referer/Origin stripped on generic
-  streams and cloned only for embed sessions, no-cookie/no-cache OkHttp, and a DNS-rebinding guard
+  streams and kept only for embed sessions, no-cookie/no-cache OkHttp, and a DNS-rebinding guard
   (public name must not resolve private) on every embed request. Masking also applies to pasted stream
   URLs (toggle in Settings; LAN/http user streams still work). Embed playback is https-only.
 - **Signing**: the alpha5 test key was not in the source zip. Alpha6 is signed with a NEW key

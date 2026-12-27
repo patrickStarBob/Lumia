@@ -10,6 +10,6 @@ Features:
 * Broad stream compatibility: HLS, DASH, MP4 and more, including streams served in unusual formats other players reject
 * Media3/ExoPlayer with FFmpeg software-decoder fallback, PiP, background audio, gestures, seek preview, folder queue, skip-OP button, stable-volume DSP
 * Faster - Zig backend: the hot paths run on a native Zig backend, so Lumia stays fast and light even on weak hardware
-* Lightweight: about 5 MB, no Google Play services
+* Lightweight: about 5.7 MB, no Google Play services
 
-Note: the embed WebView uses Android WebView Safe Browsing, which may contact Google's Safe Browsing service. Native library acceleration is arm64-v8a; other ABIs use guarded fallbacks.
+Note: the embed WebView uses Android WebView Safe Browsing, which may contact Google's Safe Browsing service. This build is arm64-v8a only.
